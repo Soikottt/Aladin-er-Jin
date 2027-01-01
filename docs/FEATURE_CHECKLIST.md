@@ -1,0 +1,6 @@
+- [~] Login, sessions, lockout (not run on a live database)
+- [~] User management: add, deactivate (not run on a live database)
+- [x] Append-only audit table (tested)
+- [~] Dashboard (status counts only)
+- [ ] CI, lint, type check, end-to-end tests
+- [ ] Milestones 2 to 8
