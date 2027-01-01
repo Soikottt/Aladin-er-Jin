@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { prepare, save } from '../lib/importer.js';
+import { prepare, save, holdDuplicates } from '../lib/importer.js';
 
 const head = 'Slug,Email,Company,Name,Manager,Status\n';
 test('re-import updates, keeps internal status, records manager change', async () => {
@@ -20,4 +20,11 @@ test('repeated and empty slugs are reported', () => {
   const r = prepare(head + 'x,,,,,\nx,,,,,\n,a@example.com,,,,\n');
   assert.equal(r.rows.length, 1);
   assert.equal(r.errors.length, 2);
+});
+test('new slug with a known or repeated email is held', () => {
+  const rows = [['old', 'a@x.com'], ['renamed', 'a@x.com'], ['n1', 'b@x.com'], ['n2', 'b@x.com']]
+    .map(([website_publisher_id, email]) => ({ website_publisher_id, email }));
+  const r = holdDuplicates(rows, [{ id: 7, website_publisher_id: 'old', email: 'a@x.com' }]);
+  assert.deepEqual(r.safe.map((x) => x.website_publisher_id), ['old', 'n1']);
+  assert.equal(r.held.length, 2);
 });
